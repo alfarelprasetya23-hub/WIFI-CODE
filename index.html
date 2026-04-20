@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi Simulator Pro</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        /* Card Layout */
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        h2 { margin-top: 0; font-size: 1.2rem; }
+
+        /* List Styling */
+        .wifi-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .wifi-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .wifi-item:hover {
+            border-color: var(--primary);
+            background: #f5f3ff;
+        }
+
+        .wifi-item.active {
+            border-color: var(--primary);
+            background: #eef2ff;
+            ring: 2px solid var(--primary);
+        }
+
+        /* Password Section */
+        .password-section {
+            display: none; /* Sembunyi sampai dipilih */
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .pass-chip {
+            display: inline-block;
+            background: #f1f5f9;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            margin: 5px;
+            font-size: 0.9rem;
+        }
+
+        button {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.9; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Signal Scanner</h1>
+        <p>Pilih jaringan untuk simulasi dekripsi</p>
+    </header>
+
+    <div class="card">
+        <h2>Jaringan Tersedia</h2>
+        <ul id="wifiList" class="wifi-list">
+            </ul>
+    </div>
+
+    <div id="detailsCard" class="card password-section">
+        <h2 id="selectedNet">Jaringan: -</h2>
+        <p>Kemungkinan Password:</p>
+        <div id="passwordContainer"></div>
+        <button onclick="generatePasswords()">Generate Password Baru</button>
+    </div>
+</div>
+
+<script>
+    // Data Dummy
+    const networks = [
+        { id: 1, ssid: "Ruang_Tamu_5G", strength: "Strong" },
+        { id: 2, ssid: "Warkop_Free_WiFi", strength: "Medium" },
+        { id: 3, ssid: "Hidden_Network", strength: "Weak" },
+        { id: 4, ssid: "Rumah_Tetangga", strength: "Strong" }
+    ];
+
+    const wifiListEl = document.getElementById('wifiList');
+    const detailsCard = document.getElementById('detailsCard');
+    const selectedNetEl = document.getElementById('selectedNet');
+    const passContainer = document.getElementById('passwordContainer');
+
+    // Render daftar WiFi
+    function init() {
+        networks.forEach(net => {
+            const li = document.createElement('li');
+            li.className = 'wifi-item';
+            li.innerHTML = `
+                <span><strong>${net.ssid}</strong></span>
+                <small style="color: #64748b">${net.strength}</small>
+            `;
+            li.onclick = () => selectNetwork(net.ssid, li);
+            wifiListEl.appendChild(li);
+        });
+    }
+
+    // Fungsi saat WiFi dipilih
+    function selectNetwork(ssid, element) {
+        // Reset active state
+        document.querySelectorAll('.wifi-item').forEach(el => el.classList.remove('active'));
+        element.classList.add('active');
+
+        // Tampilkan Detail
+        selectedNetEl.innerText = `Jaringan: ${ssid}`;
+        detailsCard.style.display = 'block';
+        generatePasswords();
+    }
+
+    // Fungsi Generate Password Acak
+    function generatePasswords() {
+        const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+        passContainer.innerHTML = ''; // Kosongkan sebelumnya
+        
+        for (let i = 0; i < 4; i++) {
+            let result = '';
+            for (let j = 0; j < 8; j++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            
+            const chip = document.createElement('span');
+            chip.className = 'pass-chip';
+            chip.innerText = result;
+            passContainer.appendChild(chip);
+        }
+    }
+
+    init();
+</script>
+
+</body>
+</html>
